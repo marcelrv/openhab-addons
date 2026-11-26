@@ -304,8 +304,10 @@ public class MiIoBasicHandler extends MiIoAbstractHandler {
                     }
                     // true when the parameters already hold the value and are sent as they are
                     boolean parametersComplete = false;
-                    if (value != null && value.isJsonArray() && !action.isMiOtAction() && parameters.size() > 1) {
-                        // a list (EMPTY parameters or a returnValue) replaces several parameters
+                    if (value != null && value.isJsonArray() && !action.isMiOtAction() && parameters.size() > 1
+                            && paramType != CommandParameterType.NONE && paramType != CommandParameterType.ONOFFPARA) {
+                        // a list (EMPTY parameters or a returnValue) replaces several parameters; NONE and ONOFFPARA
+                        // never place a value
                         parameters = value.getAsJsonArray().deepCopy();
                         parametersComplete = true;
                     } else if (value != null && value.isJsonPrimitive() && hasNestedValueToken(parameters)) {
