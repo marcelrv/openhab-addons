@@ -200,8 +200,8 @@ A channel with `customRefreshCommand` (and `"refresh": true`, linked) is read wi
 | `Number`             | number or numeric text                                           | Number                         |
 | `Number:<Dimension>` | number or numeric text                                           | Quantity with the channel unit |
 | `Dimmer`             | number from 0 to 100                                             | Percent                        |
-| `Switch`             | number > 0, or text/boolean `on`, `true`, `1`                    | ON, anything else OFF          |
-| `Contact`            | number > 0, or text/boolean `open`, `on`, `true`, `1`            | OPEN, anything else CLOSED     |
+| `Switch`             | number ≥ 1 (also as text), or text/boolean `on`, `true`          | ON, anything else OFF          |
+| `Contact`            | number ≥ 1 (also as text), or text/boolean `open`, `on`, `true`  | OPEN, anything else CLOSED     |
 | `String`             | text, number or boolean; JSON object or list as JSON text        | Text                           |
 | `Color`              | RGB integer (`0xRRGGBB`), or text `h,s,b` (with or without `[]`) | HSB color                      |
 
@@ -327,6 +327,9 @@ For each action:
   Other commands (UP, DOWN, STOP, ...) are sent as lower case text.
 - Text is sent exactly as typed (`Auto` stays `Auto`); add the `LowerCase` condition for devices that only accept lower case.
 - A missing `parameterType` is `EMPTY`, which ignores the command value.
+- A list value (the `EMPTY` parameters or a list `returnValue`) replaces two or more `parameters` completely: `set_x["a","b"]`.
+  With no or one entry the list is nested: `set_x[[]]`, `set_x[["a"]]`. For MIoT actions the list is the `in` list.
+  On a MIoT property channel two or more parameters are sent as written, so write complete `{"did","siid","piid","value"}` objects.
 - `JSON` text containing `$` is not supported, as `$...$` is substituted with device variables when sending.
 
 ### Parameters and `$value$`
