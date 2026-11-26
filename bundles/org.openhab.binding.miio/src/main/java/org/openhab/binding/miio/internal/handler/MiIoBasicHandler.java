@@ -299,26 +299,27 @@ public class MiIoBasicHandler extends MiIoAbstractHandler {
                         value = ActionConditions.executeAction(miIoDeviceActionCondition, deviceVariables, value,
                                 command);
                     }
-                    // the value is inside a parameter, e.g. [{"piid": 1, "value": "$value$"}]
-                    boolean valueInParameters = false;
-                    if (paramType == CommandParameterType.EMPTY && !action.isMiOtAction() && parameters.size() > 1
-                            && parameters.equals(value)) {
-                        // several parameters are the command parameters, send them as written
-                        valueInParameters = true;
+                    // true when the parameters already hold the value and are sent as they are
+                    boolean parametersComplete = false;
+                    if (value != null && value.isJsonArray() && !action.isMiOtAction() && parameters.size() > 1) {
+                        // a list (EMPTY parameters or a returnValue) replaces several parameters
+                        parameters = value.getAsJsonArray().deepCopy();
+                        parametersComplete = true;
                     } else if (value != null && value.isJsonPrimitive() && hasNestedValueToken(parameters)) {
+                        // the value is inside a parameter, e.g. [{"piid": 1, "value": "$value$"}]
                         JsonElement replaced = replaceValueToken(parameters.deepCopy(), value.getAsJsonPrimitive());
                         if (action.isMiOtAction()) {
                             // for an action the parameters are the input list
                             value = replaced;
                         } else {
                             parameters = replaced.getAsJsonArray();
-                            valueInParameters = true;
+                            parametersComplete = true;
                         }
                     }
                     final JsonElement propertyValue = value != null && value.isJsonPrimitive()
-                            && writesOwnProperty(miIoBasicChannel, action, command, valueInParameters) ? value : null;
+                            && writesOwnProperty(miIoBasicChannel, action, command, parametersComplete) ? value : null;
                     // Check for miot channel
-                    if (value != null && !valueInParameters) {
+                    if (value != null && !parametersComplete) {
                         if (action.isMiOtAction()) {
                             value = miotActionTransform(action, miIoBasicChannel, value);
                         } else if (miIoBasicChannel.isMiOt()) {
@@ -326,7 +327,7 @@ public class MiIoBasicHandler extends MiIoAbstractHandler {
                         }
                     }
                     if (paramType != CommandParameterType.NONE && paramType != CommandParameterType.ONOFFPARA
-                            && value != null && !valueInParameters) {
+                            && value != null && !parametersComplete) {
                         if (parameters.size() > 0) {
                             parameters.set(valuePos, value);
                         } else {
