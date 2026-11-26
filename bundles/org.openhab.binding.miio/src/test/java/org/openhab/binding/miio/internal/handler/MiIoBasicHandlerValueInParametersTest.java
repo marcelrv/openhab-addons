@@ -359,6 +359,19 @@ public class MiIoBasicHandlerValueInParametersTest {
     }
 
     @Test
+    public void listValueDoesNotReplaceParametersOfNoneAndOnOffPara() {
+        handler.loadChannel("\"type\": \"Switch\"",
+                "[{\"command\": \"set_*\", \"parameterType\": \"ONOFFPARA\", \"parameters\": [\"zone\", 2]}]");
+        assertEquals(List.of("set_on[\"zone\",2]"), handler.send(OnOffType.ON));
+
+        handler.loadChannel("\"type\": \"String\"", """
+                [{"command": "set_x", "parameterType": "NONE", "parameters": ["a", "b"],
+                "condition": {"name": "matchValue", "parameters": [{"matchValue": "go", "returnValue": ["c", "d"]}]}}]
+                """);
+        assertEquals(List.of("set_x[\"a\",\"b\"]"), handler.send(new StringType("go")));
+    }
+
+    @Test
     public void listReturnValueReplacesSeveralParameters() {
         handler.loadChannel("\"type\": \"String\"", """
                 [{"command": "set_x", "parameterType": "STRING", "parameters": ["a", "b"],
