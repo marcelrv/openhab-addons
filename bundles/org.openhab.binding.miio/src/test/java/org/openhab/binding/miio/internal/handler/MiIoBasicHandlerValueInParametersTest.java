@@ -343,6 +343,33 @@ public class MiIoBasicHandlerValueInParametersTest {
     }
 
     @Test
+    public void emptyWithSeveralParametersAndConditionIsSentAsWritten() {
+        handler.loadChannel("\"type\": \"String\"", """
+                [{"command": "set_x", "parameterType": "EMPTY", "parameters": ["a", "b"],
+                "condition": {"name": "matchValue", "parameters": [{"matchValue": "go"}]}}]
+                """);
+        assertEquals(List.of("set_x[\"a\",\"b\"]"), handler.send(new StringType("go")));
+        assertEquals(List.of(), handler.send(new StringType("stop")));
+
+        handler.loadChannel("\"type\": \"Color\"", """
+                [{"command": "set_x", "parameterType": "EMPTY", "parameters": ["a", "b"],
+                "condition": {"name": "HSBOnly"}}]
+                """);
+        assertEquals(List.of(), handler.send(new DecimalType(5)));
+    }
+
+    @Test
+    public void listReturnValueReplacesSeveralParameters() {
+        handler.loadChannel("\"type\": \"String\"", """
+                [{"command": "set_x", "parameterType": "STRING", "parameters": ["a", "b"],
+                "condition": {"name": "matchValue", "parameters": [
+                {"matchValue": "same", "returnValue": ["a", "b"]}, {"matchValue": "other", "returnValue": ["c", 3]}]}}]
+                """);
+        assertEquals(List.of("set_x[\"a\",\"b\"]"), handler.send(new StringType("same")));
+        assertEquals(List.of("set_x[\"c\",3]"), handler.send(new StringType("other")));
+    }
+
+    @Test
     public void valueIsInsertedInsideParameterOfLegacyCommand() {
         handler.loadChannel("\"type\": \"Number\"",
                 "[{\"command\": \"set_x\", \"parameterType\": \"NUMBER\", \"parameters\": [\"a\", {\"key\": \"$value$\", \"text\": \"v$value$\"}]}]");
